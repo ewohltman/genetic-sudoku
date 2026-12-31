@@ -8,21 +8,28 @@ env:
   CARGO_TERM_COLOR: always
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Run fmt
+        if: runner.os == 'Linux'
         run: make fmt
       - name: Run clippy
+        if: runner.os == 'Linux'
         run: make clippy
       - name: Run tests
-        run: make test
+        run: cargo test
       - name: Check benchmarks
+        if: runner.os == 'Linux'
         run: make bench-check
       - name: Build binary
-        run: make build
+        run: cargo build --release
   audit:
     runs-on: ubuntu-latest
     steps:
