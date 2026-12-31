@@ -203,10 +203,10 @@ fn conflict_masks<const N: usize>(board: &Board<N>, i: usize, j: usize) -> (u64,
     let box_row = (i / box_size) * box_size;
     let box_col = (j / box_size) * box_size;
 
-    for r in box_row..box_row + box_size {
-        for c in box_col..box_col + box_size {
+    for (r, cells) in board.0.iter().enumerate().skip(box_row).take(box_size) {
+        for (c, &digit) in cells.0.iter().enumerate().skip(box_col).take(box_size) {
             if r != i || c != j {
-                sub_box |= 1 << board.0[r].0[c];
+                sub_box |= 1 << digit;
             }
         }
     }
